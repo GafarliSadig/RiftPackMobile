@@ -1,0 +1,33 @@
+{
+  "id": "./index.html",
+  "name": "RIFT//PACT — Echoes of the Fracture",
+  "short_name": "RIFT//PACT",
+  "description": "An offline cosmic arena survival game.",
+  "lang": "az",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050814",
+  "theme_color": "#050814",
+  "icons": [
+    {
+      "src": "./icons/rift-pact-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/rift-pact-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/rift-pact.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

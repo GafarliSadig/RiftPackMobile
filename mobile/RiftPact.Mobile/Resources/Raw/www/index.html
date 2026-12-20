@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="RIFT//PACT" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#050814" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/rift-pact-180.png" />
+  <meta name="description" content="Hər seçimin riftin taleyini dəyişir. Kosmik arena sağqalma oyunu." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/rift-pact.svg" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23050814'/%3E%3Cpolygon points='32,8 50,48 32,39 14,48' fill='%2300f5ff'/%3E%3Ccircle cx='32' cy='28' r='5' fill='%23ffcc00'/%3E%3C/svg%3E" />
+  <title>RIFT//PACT — Echoes of the Fracture</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <div id="vignette" class="vignette"></div>
+  <div id="rift-overlay" class="rift-overlay"></div>
+
+  <!-- OYUN DAXİLİ HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="bar-group">
+        <div class="bar-label">
+          <span id="hud-ship-name">VIPER</span>
+          <span id="hp-text">115/115</span>
+        </div>
+        <div class="bar-track hp-track">
+          <div id="hp-fill" class="bar-fill hp-fill"></div>
+        </div>
+      </div>
+
+      <div class="bar-group compact">
+        <div class="bar-label">
+          <span id="level-text">KART 1</span>
+          <span id="xp-text">0/25</span>
+        </div>
+        <div class="bar-track xp-track">
+          <div id="xp-fill" class="bar-fill xp-fill"></div>
+        </div>
+      </div>
+
+      <div class="sub-indicators">
+        <div class="pill">DASH: <span id="dash-status" class="ready">HAZIR</span></div>
+        <button id="btn-aim-toggle" class="pill clickable" type="button">
+          NİŞAN: <span id="autoaim-badge" class="active">AVTO</span>
+        </button>
+      </div>
+
+      <div id="hud-card-strip" class="hud-card-strip"></div>
+    </div>
+
+    <div class="hud-center">
+      <div class="center-top">
+        <div id="timer-text" class="timer">00:00</div>
+      </div>
+
+      <div class="stage-box">
+        <div class="stage-top">
+          <span id="stage-text">SƏV 1</span>
+          <span id="stage-progress-text">0/10</span>
+        </div>
+        <div class="stage-track">
+          <div id="stage-fill" class="stage-fill"></div>
+        </div>
+        <div id="sector-badge" class="sector-badge">NEON ABYSS</div>
+      </div>
+
+      <div id="combo-box" class="combo-box">
+        <div id="combo-count" class="combo-count">0×</div>
+        <div class="fever-track">
+          <div id="fever-fill" class="fever-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="stat-box">
+        <span class="stat-label">XAL</span>
+        <span id="score-text" class="stat-value">0</span>
+      </div>
+      <div class="stat-box shard-box">
+        <span class="stat-label">💎</span>
+        <span id="shards-text" class="stat-value">0</span>
+      </div>
+      <button id="btn-pause" class="hud-icon-btn" type="button" title="Fasilə">⏸</button>
+    </div>
+  </div>
+
+  <!-- KOMPÜTER ÜÇÜN RİFT ENERJİ PANELİ -->
+  <div id="desktop-rift-bar" class="desktop-rift-bar hidden">
+    <button id="desktop-rift-btn" class="desktop-rift-btn" type="button">
+      <div class="desktop-rift-fill" id="desktop-rift-fill"></div>
+      <span id="desktop-rift-text">⚡ RİFT [Q] — 0%</span>
+    </button>
+  </div>
+
+  <!-- MOBİL TOXUNMA DÜYMƏLƏRİ -->
+  <div id="touch-controls" class="hidden">
+    <button id="btn-touch-rift" class="touch-circle-btn rift-btn cooldown" type="button">
+      <span>RİFT</span>
+      <small id="touch-rift-cd">0%</small>
+    </button>
+    <button id="btn-touch-dash" class="touch-circle-btn dash-btn" type="button">
+      <span>DASH</span>
+      <small id="touch-dash-cd">HAZIR</small>
+    </button>
+  </div>
+
+  <!-- BOSS CAN BARI -->
+  <div id="boss-hud" class="boss-hud hidden">
+    <div id="boss-name" class="boss-name">OMEGA CORE MK-1</div>
+    <div class="boss-track">
+      <div id="boss-hp-fill" class="boss-hp-fill"></div>
+    </div>
+  </div>
+
+  <!-- SƏVİYYƏ / TƏKAMÜL BANNERİ -->
+  <div id="stage-banner" class="stage-banner hidden">
+    <strong id="stage-banner-title">SƏVİYYƏ 2</strong>
+    <span id="stage-banner-sub">+14 💎 BONUS</span>
+  </div>
+
+  <!-- ƏSAS MENYU -->
+  <div id="start-screen" class="home-screen">
+    <header class="home-topbar">
+      <div class="currency-group">
+        <div class="currency-pill shard">💎 <strong id="total-shards">0</strong></div>
+        <div class="currency-pill trophy">🏆 <strong id="best-score">0</strong></div>
+      </div>
+      <div class="top-right-btns">
+        <button id="btn-daily" class="round-icon-btn" type="button" title="Günlük Hədiyyə" aria-label="Günlük Hədiyyə">🎁<i id="dot-daily" class="btn-dot hidden"></i></button>
+        <button id="btn-settings" class="round-icon-btn" type="button" title="Nizamlamalar" aria-label="Nizamlamalar">⚙</button>
+      </div>
+    </header>
+
+    <section class="home-hero">
+      <h1 class="game-title">RIFT<span>//PACT</span></h1>
+      <div class="hero-spacer"></div>
+    </section>
+
+    <footer class="home-footer">
+      <div id="difficulty-picker" class="difficulty-picker" role="group" aria-label="Çətinlik"></div>
+      <button id="btn-start" class="play-btn" type="button">▶ OYNA</button>
+      <nav id="bottom-nav" class="bottom-nav">
+        <button class="nav-btn active" data-tab="home" type="button"><span class="nav-icon">🏠</span><span>Əsas</span></button>
+        <button class="nav-btn" data-tab="shop" type="button"><span class="nav-icon">⚡</span><span>Mağaza</span><i id="dot-shop" class="nav-dot hidden"></i></button>
+        <button class="nav-btn" data-tab="leaderboard" type="button"><span class="nav-icon">🏆</span><span>Rekord</span></button>
+      </nav>
+    </footer>
+  </div>
+
+  <div id="settings-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card compact-card">
+      <h2 id="settings-title" class="modal-title">Nizamlamalar</h2>
+      <div class="settings-tools">
+        <label class="language-picker" for="language-select"><span>文</span><select id="language-select" aria-label="Dil / Язык / Language"><option value="az">AZ</option><option value="ru">RU</option><option value="en">EN</option></select></label>
+        <button id="btn-player-chip" class="pilot-chip" type="button" title="Adını dəyiş">
+          👤 <span id="player-name-label">Pilot</span>
+        </button>
+        <button id="btn-missions" class="round-icon-btn" type="button" title="Gündəlik Tapşırıqlar">
+          🎯<i id="dot-missions" class="btn-dot hidden"></i>
+        </button>
+        <button id="btn-sound" class="round-icon-btn" type="button" title="Səs">🔊</button>
+      </div>
+      <p class="settings-label">Oyun rejimi</p>
+      <div class="mode-picker" role="group" aria-label="Oyun rejimi">
+        <button type="button" data-mode="expedition" aria-pressed="true">Ekspedisiya · 9 mərhələ</button>
+        <button type="button" data-mode="endless" aria-pressed="false">Sonsuz</button>
+      </div>
+      <p class="settings-label">İdarəetmə</p>
+      <p class="settings-help">Kompüterdə WASD və ya oxlarla hərəkət et. Space — DASH, Q — RİFT, P — fasilə. Telefonda ekranda sürüşdür. Atəş avtomatikdir.</p>
+      <p class="settings-help">RİFT açdığın yerdə gecikmiş partlayış yaradır.</p>
+      <button id="btn-install" class="secondary-btn install-btn" type="button">Telefonuna əlavə et</button>
+      <button id="settings-close" class="primary-btn" type="button">BAĞLA</button>
+    </div>
+  </div>
+
+  <div id="install-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="modal-card compact-card">
+      <h2 id="install-title" class="modal-title">Telefonuna əlavə et</h2>
+      <p class="settings-help">Android: Chrome menyusundan “Tətbiqi quraşdır” və ya “Ana ekrana əlavə et” seç.</p>
+      <p class="settings-help">iPhone: Safari-də Paylaş düyməsini bas, “Ana ekrana əlavə et” seç və təsdiqlə.</p>
+      <p class="settings-help">İlk açılış üçün internet lazımdır. Oyun faylları yadda saxlandıqdan sonra internet olmadan oynamaq olar.</p>
+      <button id="install-close" class="primary-btn" type="button">BAĞLA</button>
+    </div>
+  </div>
+
+  <!-- AÇILAN ALT PANEL (HANGAR / MAĞAZA / TAPŞIRIQ / REKORD) -->
+  <div id="sheet-overlay" class="sheet-overlay hidden">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <h2 id="sheet-title">HANGAR</h2>
+        <div class="sheet-header-right">
+          <span class="sheet-shards">💎 <strong id="sheet-shards-val">0</strong></span>
+          <button id="btn-close-sheet" class="close-btn" type="button">✕</button>
+        </div>
+      </div>
+      <div id="sheet-content" class="sheet-content"></div>
+    </div>
+  </div>
+
+  <!-- GÜNLÜK HƏDİYYƏ MODALI -->
+  <div id="daily-modal" class="overlay hidden">
+    <div class="modal-card daily-card">
+      <div class="badge gold-badge">GÜNLÜK GİRİŞ HƏDİYYƏSİ</div>
+      <h2 class="modal-title">7 GÜNLÜK SERİYA</h2>
+      <p id="daily-streak-text" class="modal-sub">Ardıcıl gün: 1 / 7</p>
+      <p id="daily-difficulty" class="daily-difficulty"></p>
+      <div id="daily-grid" class="daily-grid"></div>
+      <div class="modal-actions-col">
+        <button id="btn-claim-daily" class="primary-btn" type="button">HƏDİYYƏNİ AL</button>
+        <button id="btn-close-daily" class="ghost-btn" type="button">BAĞLA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FASİLƏ (PAUSE) MODALI -->
+  <div id="pause-modal" class="overlay hidden">
+    <div class="modal-card compact-card">
+      <h2 class="modal-title">FASİLƏ</h2>
+      <div class="modal-actions-col">
+        <button id="btn-resume" class="primary-btn" type="button">DAVAM ET</button>
+        <button id="btn-pause-restart" class="secondary-btn" type="button">YENİDƏN BAŞLA</button>
+        <button id="btn-pause-home" class="ghost-btn" type="button">ƏSAS MENYU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SƏVİYYƏ ATLAMA / TƏKAMÜL KARTLARI -->
+  <div id="levelup-modal" class="overlay hidden">
+    <div class="modal-card wide-card">
+      <div class="badge gold-badge">KART SƏVİYYƏSİ ARTDI</div>
+      <h2 class="modal-title">MODUL SEÇ</h2>
+      <div id="upgrade-cards" class="cards-grid"></div>
+    </div>
+  </div>
+
+  <!-- OYUN BİTDİ EKRANI -->
+  <div id="gameover-screen" class="overlay hidden">
+    <div class="modal-card">
+      <div id="go-badge" class="badge danger-badge">SİSTEM ÇÖKDÜ</div>
+      <h2 id="go-title" class="modal-title">MİSSİYA BİTDİ</h2>
+
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span>Çatdığın Səviyyə</span>
+          <strong id="go-stage">SƏV 1</strong>
+        </div>
+        <div class="summary-item">
+          <span>Düşmən • Müddət</span>
+          <strong id="go-kills-time">0 • 00:00</strong>
+        </div>
+        <div class="summary-item">
+          <span>Yaxın • Təkamül</span>
+          <strong id="go-graze-evo">0 • 0</strong>
+        </div>
+        <div class="summary-item">
+          <span>Xal</span>
+          <strong id="go-score">0</strong>
+        </div>
+        <div class="summary-item highlight span2">
+          <span>Qazanılan</span>
+          <strong id="go-shards">+0 💎</strong>
+        </div>
+      </div>
+
+      <div class="go-name-bar">
+        <input id="go-name-input" type="text" maxlength="16" placeholder="Adını yaz..." />
+        <button id="btn-go-save-name" class="save-mini-btn" type="button">Saxla</button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-restart" class="primary-btn" type="button">YENİDƏN</button>
+        <button id="btn-hangar" class="secondary-btn" type="button">MENYU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QISA BİLDİRİŞ -->
+  <div id="toast" class="toast hidden"></div>
+
+  <div id="recovery-modal" class="overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="recovery-title">
+    <div class="modal-card compact-card">
+      <h2 id="recovery-title" class="modal-title">OYUN DAYANDIRILDI</h2>
+      <p class="modal-sub">Gözlənilməz xəta baş verdi. Yenidən başla və ya menyuya qayıt.</p>
+      <div class="btn-row">
+        <button id="recovery-restart" class="primary-btn" type="button">YENİDƏN BAŞLA</button>
+        <button id="recovery-home" class="secondary-btn" type="button">ƏSAS MENYU</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ships.js"></script>
+  <script src="js/upgrades.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
